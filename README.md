@@ -163,7 +163,7 @@ See `.env.example` (never commit `.env` or real credentials):
 
 ### Step 1: Obtain a fresh bearer token
 ```bash
-curl -X POST http://localhost:4000/api/eval/token \
+curl -X POST https://twiggygenie-h9d5.onrender.com/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
@@ -173,7 +173,7 @@ curl -X POST http://localhost:4000/api/eval/token \
 {
   "mcpServers": {
     "twiggy-genie": {
-      "url": "http://localhost:4000/mcp",
+      "url": "https://twiggygenie-h9d5.onrender.com/mcp",
       "headers": {
         "Authorization": "Bearer <YOUR_TOKEN>"
       }
@@ -217,14 +217,22 @@ Ran all **40 intents** from `dataset/intents.json` end-to-end against real Postg
 
 ---
 
-## 9. Deployment Status & Blueprints
+## 9. Live Production Deployment (Verified)
 
-This repository includes ready-to-deploy configs:
-- `render.yaml` for deploying `apps/api` + `/mcp` on Render
-- `apps/web/vercel.json` for deploying `apps/web` on Vercel
-- `prisma/schema.prisma` for Neon PostgreSQL
+- **Web App (Vercel):** https://web-sage-two-ukkfq7lrnh.vercel.app
+- **Backend REST API (Render):** https://twiggygenie-h9d5.onrender.com
+- **Health Check:** https://twiggygenie-h9d5.onrender.com/health (`mode: "postgres"`, `120` restaurants, `3,000` dishes, `gemini` configured)
+- **Remote MCP Endpoint (Streamable HTTP, Bearer Auth):** `https://twiggygenie-h9d5.onrender.com/mcp`
+- **Database:** Neon PostgreSQL (`production` branch)
 
-**Local verification completed**; no cloud deployment URLs are claimed because external Render / Vercel / Neon account credentials were not provided in this environment.
+### Live Verification Summary (2026-12-27)
+- `GET /health` → `200 OK` (`database.mode: "postgres"`, `restaurants: 120`, `dishes: 3000`, `llm.provider: "gemini"`, `llm.configured: true`)
+- `CORS` → allows `https://web-sage-two-ukkfq7lrnh.vercel.app`
+- `POST /api/eval/token` → `201 Created` (fresh isolated user + bearer token)
+- `POST /mcp` (unauthenticated) → `401 Unauthorized`
+- `POST /mcp` (`tools/list`) → `200 OK` (exact 8 tools returned)
+- `get_menu(R001)` → `25` dishes; `add_to_cart(D0001)` → `₹372`; closed restaurant `R013` → `RESTAURANT_CLOSED`; `preview_order` → `cfm_...` confirmation ID; fake confirmation → `INVALID_CONFIRMATION`
+- Vercel production bundle verified pointing to `https://twiggygenie-h9d5.onrender.com`
 
 ---
 
